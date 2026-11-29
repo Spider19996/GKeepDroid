@@ -36,7 +36,9 @@ object ScreenSync {
                 addAction(Intent.ACTION_SCREEN_OFF)
                 addAction(Intent.ACTION_USER_PRESENT)
             }
-            ContextCompat.registerReceiver(app, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+            // Exported, because SystemUI sends USER_PRESENT under its own user id, and a receiver that is not
+            // exported never gets it. All three actions are protected: no other app can send them.
+            ContextCompat.registerReceiver(app, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
         }
         reschedule(app)
     }
