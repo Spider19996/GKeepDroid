@@ -144,9 +144,7 @@ class SingleNoteWidget : GlanceAppWidget() {
         isPrivate: Boolean,
     ) {
         val textColor = palette.provider()
-        val openEditor = actionStartActivity<EditNoteActivity>(
-            actionParametersOf(NoteIdKey to note.id, AccountKey to account)
-        )
+        val openEditor = actionStartActivity(editNoteIntent(LocalContext.current, account, note.id))
         val collapsed = collapsedByNote[CollapseStore.key(account, note.id)] ?: settings.collapseChecked
         val imageWidth = (LocalSize.current.width - 16.dp - sideBarWidth(settings, withNewButtons = false, hasAddItem = note.isList)).coerceAtLeast(0.dp)
         val unchecked = if (settings.checkedToEnd) note.items.filter { !it.checked } else note.items

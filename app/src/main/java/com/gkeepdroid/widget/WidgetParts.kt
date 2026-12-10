@@ -2,6 +2,8 @@ package com.gkeepdroid
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.appwidget.AppWidgetManager
 import android.graphics.Bitmap
 import android.text.format.DateUtils
 import androidx.annotation.DrawableRes
@@ -54,6 +56,20 @@ internal fun newNoteIntent(context: Context, appWidgetId: Int, account: String?,
         .putExtra(EditNoteActivity.EXTRA_ACCOUNT, account.orEmpty())
         // A distinct data URI keeps the PendingIntents of different buttons and widgets apart.
         .setData(("gkeepdroid://new/${if (isList) "list" else "note"}/$appWidgetId").toUri())
+
+/**
+ * Opens a note in the editor. Android tells editor tasks apart by the data address, not by the extras: without one per
+ * note, a tap brought back whatever note was still open in the background.
+ */
+internal fun editNoteIntent(context: Context, account: String, noteId: String, appWidgetId: Int? = null) =
+    Intent(context, EditNoteActivity::class.java)
+        .putExtra(EditNoteActivity.EXTRA_ACCOUNT, account)
+        .putExtra(EditNoteActivity.EXTRA_NOTE_ID, noteId)
+        .also { if (appWidgetId != null) it.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId) }
+        // The same address as a reminder's notification, so both lead to the same open editor.
+        .setData(("gkeepdroid://note/" + Uri.encode("$account|$noteId")).toUri())
+        // A task per note: closing it goes back to the home screen, not to a note opened earlier.
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
 
 /** Stable id of a list row; with ids the widget keeps its scroll position when it is redrawn. */
 internal fun stableId(kind: String, id: String): Long = "$kind:$id".hashCode().toLong()

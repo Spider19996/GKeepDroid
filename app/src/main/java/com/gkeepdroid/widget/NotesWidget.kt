@@ -221,9 +221,7 @@ class NotesWidget : GlanceAppWidget() {
             // A box, so the fold arrow can float over the corner without making the title line taller.
             // A tappable checklist item inside a clickable card lost its tap to the card (the editor opened instead of ticking),
             // so an open checklist leaves the card itself unclickable: its title and the items' texts open the editor instead.
-            val openEditor = actionStartActivity<EditNoteActivity>(
-                actionParametersOf(NoteIdKey to note.id, AccountKey to account, WidgetIdKey to appWidgetId)
-            )
+            val openEditor = actionStartActivity(editNoteIntent(LocalContext.current, account, note.id, appWidgetId))
             // Folding a block of "> " lines in a text note is a tap target inside the card, so that card is no tap target either.
             val hasQuotes = !note.isList && QuoteBlocks.find(note.text).isNotEmpty()
             val listOpen = (note.isList || hasQuotes) && !folded && !isPrivate
